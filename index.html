@@ -27,11 +27,14 @@ header .in,main{max-width:860px;margin:0 auto}
 header h1{font-size:clamp(30px,6vw,44px)}
 header p{margin:4px 0 12px;opacity:.85}
 header .hi{margin:0 0 2px;opacity:1;font:700 clamp(22px,4.5vw,30px)/1.1 "Barlow Condensed",sans-serif}
-.tabs{display:flex;gap:4px;overflow-x:auto}
-.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px 12px 0 0;font-weight:600;opacity:.8;min-height:44px}
-.tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
-.tabs a:focus-visible{outline:3px solid #fff}
-.tabs b{background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font-size:13px;margin-left:4px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0 16px}
+.tabs a{--c:#d6337f;display:flex;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:8px 6px;text-align:center;color:#fff;text-decoration:none;font:700 clamp(17px,3.6vw,22px)/1.1 "Barlow Condensed",Barlow,sans-serif;border:2px solid rgba(255,255,255,.9);border-radius:14px;background:var(--c);box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.tabs a[data-t=chyby]{--c:#b62a86}.tabs a[data-t=fyzicke]{--c:#0e9e97}
+.tabs a:hover{filter:brightness(1.08)}
+.tabs a.on{background:#fff;color:var(--c);border:3px solid var(--c);box-shadow:0 0 0 3px #fff,0 6px 16px rgba(0,0,0,.18)}
+.tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tabs b{background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font:600 13px Barlow}
+.tabs a.on b{background:var(--c)}
 main{padding:24px max(5vw,16px) 60px}
 button,input{font:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
@@ -106,7 +109,6 @@ th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white
 th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}
 .hide{display:none}
-@media(max-width:440px){.tabs a{padding:10px 11px;font-size:15px}}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
 </style>
