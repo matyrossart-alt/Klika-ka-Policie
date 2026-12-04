@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klikačka k přijímačkám</title>
+<meta name="theme-color" content="#d6337f">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klikačka">
+<link rel="stylesheet" href="./fonts/fonts.css">
+<style>
+/* VOICE: sebevědomý trenažér, krátké věty, žádná vata
+   IDEA: služební zkušební arch – očíslované otázky, razítko výsledku, stopky na dráze
+   PICTURE: samotná otázka s velkými tlačítky je obraz; ve fyzičkách velký ciferník stopek
+   COLOUR and TYPE: růžová a tyrkysová (přání uživatele), správně zelená, špatně červená; Barlow Condensed + Barlow
+   LAYOUT: jeden sloupec do 860px, karty v mřížce, na mobilu vše pod sebou */
+:root{color-scheme:light dark;--bg:light-dark(#fff5fa,#160d1a);--card:light-dark(#fff,#221628);--ink:light-dark(#2a0f22,#f6e9f2);--mute:light-dark(#6e5568,#c3a9bd);--line:light-dark(#f4d3e4,#3d2843);--blue:#d6337f;--blue2:light-dark(#d9f6f4,#143a3b);--tq:#12b5ad;--red:#d6337f;--ok:light-dark(#0f8a4a,#3fd68a);--okbg:light-dark(#dcf7e8,#0f3020);--bad:light-dark(#c81e3a,#ff6b81);--badbg:light-dark(#ffe3e8,#40121d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+header{background:linear-gradient(120deg,#d6337f,#b62a86 55%,#12b5ad);color:#fff;padding:18px max(5vw,16px) 0}
+header .in,main{max-width:860px;margin:0 auto}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:4px 0 12px;opacity:.85}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px 12px 0 0;font-weight:600;opacity:.8;min-height:44px}
+.tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a:focus-visible{outline:3px solid #fff}
+.tabs b{background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font-size:13px;margin-left:4px}
+main{padding:24px max(5vw,16px) 60px}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{background:var(--blue);color:#fff;padding:12px 20px;font-weight:600}
+.btn.ghost{background:var(--blue2);color:var(--ink)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-bottom:28px}
+.big{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.big h2{font-size:30px}.big p{color:var(--mute);margin:8px 0 16px}
+.stat b{font:700 44px/1 "Barlow Condensed",sans-serif;display:block}
+.stat span{color:var(--mute)}
+h2.sec{font-size:26px;margin:8px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.cat:hover{border-color:var(--blue)}
+.cat h3{font-size:22px}.cat small{color:var(--mute)}
+.cat.alt{border-style:dashed}
+.meter{height:8px;background:var(--blue2);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--tq);border-radius:9px}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);margin-bottom:8px}
+.timer{font:700 22px "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap}
+.timer.low{color:var(--red)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);margin-top:12px}
+.num{font-weight:600;font-size:15px;color:var(--red)}
+.q{font-size:clamp(22px,3.4vw,30px);font-family:"Barlow Condensed",sans-serif;font-weight:600;line-height:1.2;margin:6px 0 20px;white-space:pre-line}
+.memo{font-size:clamp(20px,3vw,26px);line-height:1.5;white-space:pre-line;background:var(--blue2);border-radius:14px;padding:18px;margin:12px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px 16px;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt kbd{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--blue2);font:600 15px Barlow}
+.opt.sel{border-color:var(--blue);background:var(--blue2)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.ok kbd{background:var(--ok);color:#fff}.opt.bad kbd{background:var(--bad);color:#fff}
+.fb.good{background:var(--okbg);border-left:6px solid var(--ok)}.fb.wrong{background:var(--badbg);border-left:6px solid var(--bad)}
+.fb.good>b{color:var(--ok)}.fb.wrong>b{color:var(--bad)}.fb p{margin:8px 0 0}
+.hint{background:var(--blue2);border-radius:10px;padding:8px 12px;margin:-8px 0 16px;font-size:15px}
+.opt:disabled{cursor:default}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--blue2)}
+.fb b{display:block;margin-bottom:2px}
+.nav{margin-top:20px;justify-content:space-between}
+.score{font:700 clamp(64px,14vw,110px)/1 "Barlow Condensed",sans-serif}
+.stamp{display:inline-block;border:3px solid currentColor;border-radius:10px;padding:4px 14px;font:700 24px "Barlow Condensed",sans-serif;transform:rotate(-4deg);margin-left:12px;vertical-align:middle}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.c{color:var(--ok);font-weight:600}.w{color:var(--bad)}
+.tag{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:20px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.note{color:var(--mute);font-size:14px;margin-top:22px}
+.empty{text-align:center;padding:40px 20px}
+.disc{display:grid;gap:14px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.dcard h3{font-size:26px}
+.dcard p{color:var(--mute);margin:6px 0 14px}
+.clock{font:700 clamp(56px,13vw,96px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:6px 0 14px}
+.tap{width:100%;min-height:120px;font:700 40px "Barlow Condensed",sans-serif;background:var(--tq);color:#fff}
+.tap:active{transform:scale(.99)}.tap:disabled{opacity:.5;cursor:default}
+.pts{font-weight:600}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--blue2);border-radius:12px;padding:10px;text-align:center}
+.sum b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.sum small{color:var(--mute)}
+input[type=text]{width:9em;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.hide{display:none}
+@media(max-width:440px){.tabs a{padding:10px 11px;font-size:15px}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Klikačka k přijímačkám</h1><p>Trénink psychotestů a fyzických testů k Policii ČR</p>
+<nav class="tabs" id="tabs"><a href="#psycho" data-t="psycho">Psychotesty</a><a href="#chyby" data-t="chyby">Moje chyby</a><a href="#fyzicke" data-t="fyzicke">Fyzické testy</a></nav></div></header>
+<main id="app"><p>Načítám…</p></main>
+<script src="./questions.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
