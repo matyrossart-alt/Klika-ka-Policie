@@ -1,5 +1,5 @@
 {
-const C={rady:'Číselné a písmenné řady',mat:'Matematika a slovní úlohy',zn:'Početní znaménka',an:'Analogie',slov:'Slovní úlohy a význam',log:'Logika',vse:'Všeobecný přehled',pr:'Policie a právo',poz:'Pozornost a přesnost',pam:'Paměť'};
+const C={rady:'Číselné a písmenné řady',mat:'Matematika a slovní úlohy',zn:'Početní znaménka',an:'Analogie',slov:'Slovní zásoba a význam slov',log:'Logika',vse:'Všeobecný přehled',pr:'Policie a právo',poz:'Pozornost a přesnost',pam:'Paměť'};
 const TIP={rady:'Spočítej rozdíly mezi sousedními čísly. Když nedávají smysl, zkus podíly (×, ÷), střídání dvou pravidel nebo dvě prolínající se řady.',
  mat:'Napiš si, co znáš a co hledáš. Procenta převeď na desetinné číslo (15 % = 0,15). „Víc lidí, méně dní“ je nepřímá úměra.',
  zn:'Dosazuj možnosti a počítej s předností: nejdřív × a ÷, potom + a −.',
