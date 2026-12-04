@@ -26,6 +26,7 @@ header{background:linear-gradient(120deg,#d6337f,#b62a86 55%,#12b5ad);color:#fff
 header .in,main{max-width:860px;margin:0 auto}
 header h1{font-size:clamp(30px,6vw,44px)}
 header p{margin:4px 0 12px;opacity:.85}
+header .hi{margin:0 0 2px;opacity:1;font:700 clamp(22px,4.5vw,30px)/1.1 "Barlow Condensed",sans-serif}
 .tabs{display:flex;gap:4px;overflow-x:auto}
 .tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px 12px 0 0;font-weight:600;opacity:.8;min-height:44px}
 .tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
@@ -111,7 +112,7 @@ th:first-child,td:first-child{text-align:left}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>Klikačka k přijímačkám</h1><p>Trénink psychotestů a fyzických testů k Policii ČR</p>
+<header><div class="in"><p class="hi">Ahoj Leo!</p><h1>Klikačka k přijímačkám</h1><p>Trénink psychotestů a fyzických testů k Policii ČR</p>
 <nav class="tabs" id="tabs"><a href="#psycho" data-t="psycho">Psychotesty</a><a href="#chyby" data-t="chyby">Moje chyby</a><a href="#fyzicke" data-t="fyzicke">Fyzické testy</a></nav></div></header>
 <main id="app"><p>Načítám…</p></main>
 <script src="./questions.js"></script>
