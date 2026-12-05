@@ -1,5 +1,5 @@
 {
-const C={rady:'Číselné a písmenné řady',mat:'Matematika a slovní úlohy',zn:'Početní znaménka',an:'Analogie',slov:'Slovní zásoba a význam slov',log:'Logika',vse:'Všeobecný přehled',pr:'Policie a právo',poz:'Pozornost a přesnost',pam:'Paměť'};
+const C={rady:'Číselné a písmenné řady',mat:'Matematika a slovní úlohy',zn:'Početní znaménka',an:'Analogie',slov:'Slovní zásoba a význam slov',log:'Logika',vse:'Všeobecný přehled',pr:'Policie a právo',pros:'Prostorová orientace',sit:'Situační úsudek a etika',pam2:'Krátkodobá paměť',poz:'Pozornost a přesnost',pam:'Paměť'};
 const TIP={rady:'Spočítej rozdíly mezi sousedními čísly. Když nedávají smysl, zkus podíly (×, ÷), střídání dvou pravidel nebo dvě prolínající se řady.',
  mat:'Napiš si, co znáš a co hledáš. Procenta převeď na desetinné číslo (15 % = 0,15). „Víc lidí, méně dní“ je nepřímá úměra.',
  zn:'Dosazuj možnosti a počítej s předností: nejdřív × a ÷, potom + a −.',
@@ -9,11 +9,14 @@ const TIP={rady:'Spočítej rozdíly mezi sousedními čísly. Když nedávají 
  vse:'Znalostní otázka. Zapamatuj si správnou odpověď, otázka se ti vrátí v Mých chybách.',
  pr:'Znalostní otázka k policii a právu. Zapamatuj si číslo nebo pojem z vysvětlení.',
  poz:'Porovnávej znak po znaku zleva doprava. Pozor na podobné znaky (8 a B, 1 a 7, 5 a S, 0 a D) a prohozené pořadí.',
- pam:'Při čtení si informace spoj do příběhu nebo obrázku, čísla rozděl do skupin po třech.'};
+ pam:'Při čtení si informace spoj do příběhu nebo obrázku, čísla rozděl do skupin po třech.',
+ pam2:'Řadu si v duchu několikrát zopakuj nahlas, slova si spoj do krátkého příběhu (pes našel klíč a mapu k domu).',
+ pros:'Představ si to na mapě: sever nahoře, východ vpravo. Doprava = po směru hodinových ručiček (S → V → J → Z).',
+ sit:'Hledej odpověď, která je zákonná, bezpečná, pravdivá a přiměřená. Mlčení, zakrývání nebo přehnaná síla bývají špatně.'};
 function hint(q){if(q.c!=='an')return'';const m=q.q.match(/^(.+?) : (.+?) = (.+?) : \?/);return m?`<div class="hint">Čti: <b>${esc(m[1])}</b> se má k <b>${esc(m[2])}</b> jako <b>${esc(m[3])}</b> k čemu?</div>`:''}
 function fbBox(it){const g=it.a===it.q.o[0];return g?`<div class="fb good"><b>✓ Správně!</b>${esc(it.q.e)}</div>`
  :`<div class="fb wrong"><b>✗ Špatně</b>Tvoje odpověď: <span class="w">${it.a?esc(it.a):'nezodpovězeno'}</span><br>Správně: <span class="c">${esc(it.q.o[0])}</span><p><b>Proč:</b> ${esc(it.q.e)}</p><p><b>Jak na to příště:</b> ${esc(TIP[it.q.c]||'')}</p></div>`}
-const Q=Q_RAW.map((x,i)=>({id:i,c:x[0],q:x[1],o:x[2],e:x[3]}));
+const Q=Q_RAW.map((x,i)=>({id:i,c:x[0],q:x[1],o:x[2],e:x[3],m:x[4]}));
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -52,7 +55,7 @@ function genPoz(n){const out=[];for(let k=0;k<n;k++){
 /* ---------- navigace ---------- */
 let R=null,tick=null,view='psycho';
 function route(){
-  clearInterval(tick);stopFyz();R=null;
+  clearInterval(tick);if(R)clearInterval(R.fi);stopFyz();R=null;
   view=['psycho','chyby','fyzicke'].includes(location.hash.slice(1))?location.hash.slice(1):'psycho';
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===view));
   updBadge();
@@ -61,6 +64,7 @@ function route(){
 }
 function updBadge(){const a=document.querySelector('[data-t=chyby]'),n=wrong().length;a.innerHTML='Moje chyby'+(n?`<b>${n}</b>`:'')}
 addEventListener('hashchange',route);
+document.getElementById('tabs').addEventListener('click',e=>{const t=e.target.closest('a');if(t&&location.hash==='#'+t.dataset.t){e.preventDefault();route()}});
 
 /* ---------- psychotesty: přehled ---------- */
 function home(){
@@ -72,10 +76,11 @@ function home(){
     <div class="row" style="margin-top:16px"><a class="btn ${w?'red':'ghost'}" href="#chyby" style="text-decoration:none;display:inline-flex;align-items:center;border-radius:12px">Moje chyby (${w})</a></div></div>
   </div>
   <h2 class="sec">Procvičování po okruzích</h2>
-  <div class="grid">${Object.keys(C).filter(k=>k!=='poz'&&k!=='pam').map(k=>{const qs=Q.filter(q=>q.c===k),ok=qs.filter(q=>S[q.id]&&S[q.id].last===1).length;
+  <div class="grid">${Object.keys(C).filter(k=>k!=='pam').map(k=>{const qs=Q.filter(q=>q.c===k),ok=qs.filter(q=>S[q.id]&&S[q.id].last===1).length;
    return `<button class="cat" data-c="${k}"><h3>${C[k]}</h3><small>${qs.length} otázek · správně ${ok}</small><div class="meter"><i style="width:${Math.round(ok/qs.length*100)}%"></i></div></button>`}).join('')}
-   <button class="cat alt" id="poz"><h3>${C.poz}</h3><small>Pokaždé nové úlohy: značky aut a počítání číslic. 15 úloh.</small></button>
-   <button class="cat alt" id="pam"><h3>${C.pam}</h3><small>Zapamatuj si text za 45 sekund, pak odpovídej. ${MEM.length} scénářů.</small></button>
+   <button class="cat alt" id="poz"><h3>Značky aut a číslice</h3><small>Pozornost: pokaždé nové úlohy, 15 kusů.</small></button>
+   <button class="cat alt" id="pam"><h3>${C.pam}: popisy a scény</h3><small>Zapamatuj si text za 45 sekund, pak odpovídej. ${MEM.length} scénářů.</small></button>
+   <button class="cat alt" id="dot"><h3>Osobnostní dotazník a pohovor</h3><small>${DOT.length} otázek bez správné odpovědi. Trénink upřímných odpovědí.</small></button>
   </div>
   <details><summary>Jak vypadají přijímačky k Policii ČR</summary>
    <p>Uchazeč musí být občan ČR starší 18 let, bezúhonný a obvykle mít maturitu. Výběr má několik kol: psychologické vyšetření, fyzické testy (4 disciplíny, najdeš je v záložce Fyzické testy), zdravotní prohlídku a prověření.</p>
@@ -88,6 +93,7 @@ function home(){
   app.querySelector('#mix').onclick=()=>start(shuf(Q),'prac','Všechny okruhy');
   app.querySelector('#poz').onclick=()=>start(genPoz(15),'prac',C.poz);
   app.querySelector('#pam').onclick=()=>memory(rnd(MEM.length));
+  app.querySelector('#dot').onclick=dot;
   app.querySelectorAll('.cat[data-c]').forEach(b=>b.onclick=()=>start(shuf(Q.filter(q=>q.c===b.dataset.c)),'prac',C[b.dataset.c]));
   const rs=app.querySelector('#reset');rs.onclick=()=>{if(rs.dataset.k){S={};save();route()}else{rs.dataset.k=1;rs.textContent='Opravdu smazat? Klikni znovu'}};
   bindInstall();
@@ -108,6 +114,23 @@ function errors(){
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>start(shuf(w.filter(q=>q.c===b.dataset.c)),'prac','Chyby: '+C[b.dataset.c]));
 }
 
+/* ---------- osobnostní dotazník a pohovor ---------- */
+const DK='klik-pcr-dot';let DA=load(DK)||{};
+const LIK=['Rozhodně ano','Spíš ano','Spíš ne','Rozhodně ne'];
+function dot(){
+  const d=DOT.map((x,i)=>[x,i]).filter(([x])=>x[0]==='d'),pv=DOT.map((x,i)=>[x,i]).filter(([x])=>x[0]==='p');
+  app.innerHTML=`<div class="big"><h2>Osobnostní dotazník a pohovor</h2><p>Tady neexistuje správná odpověď. Psycholog hledá upřímnost a soudržnost odpovědí, ne „ideální profil“. Přehnaně dokonalé nebo naučené odpovědi spíš uškodí. Odpovídej pravdivě.</p><button class="btn ghost" id="dback">Zpět na přehled</button></div>
+  <h2 class="sec" style="margin-top:24px">Dotazník: jak moc to o tobě platí?</h2>
+  <ul class="list">${d.map(([x,i])=>`<li><b>${esc(x[1])}</b><div class="row" style="margin:10px 0 4px">${LIK.map((l,k)=>`<button class="btn sm ${DA[i]===k?'':'ghost'}" data-d="${i}" data-k="${k}">${l}</button>`).join('')}</div><span class="tag">${DA[i]!=null?'Co se tím zjišťuje: '+esc(x[2]):'Po odpovědi uvidíš, co se tím zjišťuje.'}</span></li>`).join('')}</ul>
+  <h2 class="sec" style="margin-top:24px">Pohovor s psychologem: připrav si odpovědi</h2>
+  <ul class="list">${pv.map(([x,i])=>`<li><b>${esc(x[1])}</b><br><span class="tag">Na co se zaměřit: ${esc(x[2])}</span><textarea data-p="${i}" rows="3" placeholder="Tvoje odpověď (ukládá se jen v tomto zařízení)" style="width:100%;margin-top:8px;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">${esc(DA['p'+i]||'')}</textarea></li>`).join('')}</ul>
+  <p class="note">Otázky pocházejí z tvého PDF „Psychotesty k Policii ČR – 120 modelových otázek“.</p>`;
+  app.querySelector('#dback').onclick=route;
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{DA[b.dataset.d]=+b.dataset.k;store(DK,DA);const y=scrollY;dot();scrollTo(0,y)});
+  app.querySelectorAll('[data-p]').forEach(t=>t.oninput=()=>{DA['p'+t.dataset.p]=t.value;store(DK,DA)});
+  scrollTo(0,0);
+}
+
 /* ---------- paměť ---------- */
 function memory(i){
   const m=MEM[i];let left=45;
@@ -121,13 +144,14 @@ function memory(i){
 
 /* ---------- průběh testu ---------- */
 function start(list,mode,title){
-  if(!list.length)return;clearInterval(tick);
+  if(!list.length)return;clearInterval(tick);if(R)clearInterval(R.fi);
   R={list:list.map(q=>({q,o:shuf(q.o),a:null})),i:0,mode,title,end:mode==='exam'?Date.now()+30*60e3:0};
   if(mode==='exam'){tick=setInterval(()=>{const t=document.getElementById('tm');const left=R.end-Date.now();if(left<=0)return finish();if(t){t.textContent=fmt(left);t.classList.toggle('low',left<5*60e3)}},1000)}
   render();scrollTo(0,0);
 }
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function render(){
+  if(R.list[R.i].q.m&&!R.list[R.i].seen)return flash();
   const it=R.list[R.i],ex=R.mode==='exam',done=it.a!==null,n=R.list.length,mono=it.q.mono?' mono':'';
   const cls=o=>{if(!done)return'';if(ex)return o===it.a?'sel':'';if(o===it.q.o[0])return'ok';return o===it.a?'bad':''};
   app.innerHTML=`<div class="qtop"><span>${esc(R.title)}</span>${ex?`<span class="timer" id="tm">${fmt(R.end-Date.now())}</span>`:`<span>správně ${R.list.filter(x=>x.a!==null&&x.a===x.q.o[0]).length} z ${R.list.filter(x=>x.a!==null).length}</span>`}</div>
@@ -140,6 +164,16 @@ function render(){
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
   app.querySelector('#back').onclick=()=>R.i?(R.i--,render()):route();
   app.querySelector('#next').onclick=next;
+}
+function flash(){
+  const it=R.list[R.i];let left=6;clearTimeout(R.ft);
+  const show=()=>{it.seen=1;clearInterval(R.fi);render()};
+  app.innerHTML=`<div class="qtop"><span>${esc(R.title)}</span>${R.mode==='exam'?`<span class="timer" id="tm">${fmt(R.end-Date.now())}</span>`:''}</div>
+  <div class="meter"><i style="width:${(R.i+1)/R.list.length*100}%"></i></div>
+  <div class="sheet"><div class="num">Otázka ${R.i+1} z ${R.list.length} · ${C[it.q.c]} · zapamatuj si</div><div class="memo" style="text-align:center;font-size:clamp(28px,6vw,40px)">${esc(it.q.m)}</div>
+  <div class="row nav"><span class="timer" id="ft">0:06</span><button class="btn" id="fgo">Mám zapamatováno</button></div></div>`;
+  R.fi=setInterval(()=>{left--;const t=document.getElementById('ft');if(t)t.textContent='0:0'+Math.max(0,left);if(left<=0)show()},1000);
+  app.querySelector('#fgo').onclick=show;
 }
 function pick(k){
   const it=R.list[R.i];if(it.a!==null&&R.mode!=='exam')return;
