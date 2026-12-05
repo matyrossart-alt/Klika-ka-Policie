@@ -1,5 +1,5 @@
 // Při každé změně souborů zvyš verzi V.
-const V='klikacka-v7';
+const V='klikacka-v8';
 const FILES=[
   './','./app.js','./questions.js','./manifest.webmanifest','./fonts/fonts.css',
   "./fonts/barlow-condensed-latin-600-normal.woff2",

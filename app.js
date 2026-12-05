@@ -13,7 +13,7 @@ const TIP={rady:'Spočítej rozdíly mezi sousedními čísly. Když nedávají 
  pam2:'Řadu si v duchu několikrát zopakuj nahlas, slova si spoj do krátkého příběhu (pes našel klíč a mapu k domu).',
  pros:'Představ si to na mapě: sever nahoře, východ vpravo. Doprava = po směru hodinových ručiček (S → V → J → Z).',
  sit:'Hledej odpověď, která je zákonná, bezpečná, pravdivá a přiměřená. Mlčení, zakrývání nebo přehnaná síla bývají špatně.'};
-function hint(q){if(q.c!=='an')return'';const m=q.q.match(/^(.+?) : (.+?) = (.+?) : \?/);return m?`<div class="hint">Čti: <b>${esc(m[1])}</b> se má k <b>${esc(m[2])}</b> jako <b>${esc(m[3])}</b> k čemu?</div>`:''}
+function hint(q){if(q.c!=='an')return'';const m=q.q.match(/^(.+?) : (.+?) = (.+?) : \?/);return m?`<div class="hint">Jaký vztah je mezi slovy <b>${esc(m[1])}</b> a <b>${esc(m[2])}</b>? Najdi slovo, které má stejný vztah ke slovu <b>${esc(m[3])}</b>.</div>`:''}
 function fbBox(it){const g=it.a===it.q.o[0];return g?`<div class="fb good"><b>✓ Správně!</b>${esc(it.q.e)}</div>`
  :`<div class="fb wrong"><b>✗ Špatně</b>Tvoje odpověď: <span class="w">${it.a?esc(it.a):'nezodpovězeno'}</span><br>Správně: <span class="c">${esc(it.q.o[0])}</span><p><b>Proč:</b> ${esc(it.q.e)}</p><p><b>Jak na to příště:</b> ${esc(TIP[it.q.c]||'')}</p></div>`}
 const Q=Q_RAW.map((x,i)=>({id:i,c:x[0],q:x[1],o:x[2],e:x[3],m:x[4]}));
@@ -154,7 +154,7 @@ function render(){
   if(R.list[R.i].q.m&&!R.list[R.i].seen)return flash();
   const it=R.list[R.i],ex=R.mode==='exam',done=it.a!==null,n=R.list.length,mono=it.q.mono?' mono':'';
   const cls=o=>{if(!done)return'';if(ex)return o===it.a?'sel':'';if(o===it.q.o[0])return'ok';return o===it.a?'bad':''};
-  app.innerHTML=`<div class="qtop"><span>${esc(R.title)}</span>${ex?`<span class="timer" id="tm">${fmt(R.end-Date.now())}</span>`:`<span>správně ${R.list.filter(x=>x.a!==null&&x.a===x.q.o[0]).length} z ${R.list.filter(x=>x.a!==null).length}</span>`}</div>
+  app.innerHTML=`<div class="qtop"><span>${esc(R.title)}</span>${ex?`<span class="timer" id="tm">${fmt(R.end-Date.now())}</span>`:`<span>správně ${R.list.filter(x=>x.a!==null&&x.a===x.q.o[0]).length} z ${R.list.filter(x=>x.a!==null).length} zodpovězených</span>`}</div>
   <div class="meter"><i style="width:${(R.i+1)/n*100}%"></i></div>
   <div class="sheet"><div class="num">Otázka ${R.i+1} z ${n} · ${C[it.q.c]}</div><div class="q${mono}">${esc(it.q.q)}</div>${hint(it.q)}
    <div class="opts">${it.o.map((o,k)=>`<button class="opt ${cls(o)}" data-k="${k}" ${done&&!ex?'disabled':''}><kbd>${'ABCD'[k]}</kbd><span class="${mono}">${esc(o)}</span></button>`).join('')}</div>
