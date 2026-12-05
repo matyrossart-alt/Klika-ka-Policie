@@ -1,5 +1,5 @@
 // Při každé změně souborů zvyš verzi V.
-const V='klikacka-v5';
+const V='klikacka-v6';
 const FILES=[
   './','./app.js','./questions.js','./manifest.webmanifest','./fonts/fonts.css',
   "./fonts/barlow-condensed-latin-600-normal.woff2",
@@ -12,7 +12,7 @@ const FILES=[
   "./fonts/barlow-latin-ext-400-normal.woff2",
   "./fonts/barlow-latin-ext-500-normal.woff2",
   "./fonts/barlow-latin-ext-600-normal.woff2",
-  './icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-48.png'
+  './icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-48.png','./apple-touch-icon.png'
 ];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
